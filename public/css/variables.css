@@ -1,0 +1,88 @@
+/* =========================================================
+   Mati Groom & Glow — Design tokens
+   Central place for reusable colors, spacing, radii, shadows,
+   typography, and motion values. Gold & brown theme only.
+   ========================================================= */
+:root {
+  /* Brand palette */
+  --espresso: #241A17;
+  --espresso-soft: #33241E;
+  --gold: #D6B77A;
+  --gold-hover: #C9A666;
+  --gold-light: #E8CF9F;
+  --gold-soft: #F0E2C6;
+  --gold-deep: #B08A4F;
+  --ivory: #FAF7F2;
+  --cream: #F6EFE4;
+  --beige: #EFE5D6;
+  --sand: #E5D6BF;
+  --mocha: #795548;
+  --mocha-dark: #5C4030;
+  --white: #FFFFFF;
+
+  /* Text and surfaces */
+  --text-on-dark: #FFFAF2;
+  --text-soft: #5D4E45;
+  --muted: #7E6E63;
+  --placeholder: #A7978B;
+  --border: #EADFD1;
+  --border-hover: #D9C8B2;
+  --surface-soft: #FFFDF9;
+  --surface-map: #EFE6D8;
+
+  /* Status colors */
+  --success: #6F5A2E;
+  --success-bg: #F3E9D2;
+  --danger: #7A3E2A;
+  --danger-bg: #F5E7DE;
+
+  /* Star rating colors */
+  --star-empty: #DCCAB4;
+  --star-filled: #C39544;
+
+  /* Reusable translucent colors */
+  --focus-ring: rgba(214, 183, 122, .75);
+  --gold-glow: rgba(214, 183, 122, .22);
+  --gold-ring: rgba(214, 183, 122, .2);
+  --gold-border: rgba(214, 183, 122, .65);
+  --gold-border-soft: rgba(214, 183, 122, .32);
+  --gold-tint: rgba(214, 183, 122, .16);
+  --ink-shadow: rgba(36, 26, 23, .18);
+  --ink-shadow-strong: rgba(36, 26, 23, .28);
+  --on-dark-soft: rgba(255, 250, 242, .78);
+  --on-dark-muted: rgba(255, 250, 242, .68);
+  --on-dark-faint: rgba(255, 250, 242, .14);
+
+  /* Typography */
+  --heading-font: "Playfair Display", Georgia, "Times New Roman", serif;
+  --body-font: "Inter", "Segoe UI", Arial, sans-serif;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+  --space-9: 56px;
+  --space-10: 78px;
+
+  /* Radii */
+  --radius: 18px;
+  --radius-sm: 12px;
+  --radius-lg: 26px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow: 0 14px 40px rgba(36, 26, 23, .08);
+  --shadow-soft: 0 6px 18px rgba(36, 26, 23, .06);
+  --shadow-strong: 0 24px 60px rgba(36, 26, 23, .18);
+
+  /* Layout & motion */
+  --container: 1180px;
+  --navbar-height: 76px;
+  --transition-fast: .2s ease;
+  --transition-base: .25s ease;
+}

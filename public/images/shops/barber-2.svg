@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Barber tools illustration with scissors and comb">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf6ee"/><stop offset="1" stop-color="#e7d7bf"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a2a22"/><stop offset="1" stop-color="#1e1512"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f2ddb3"/><stop offset=".5" stop-color="#d6b77a"/><stop offset="1" stop-color="#a67c45"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9b8a3"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <circle cx="400" cy="260" r="196" fill="url(#disc)"/>
+  <circle cx="400" cy="260" r="226" fill="none" stroke="#d6b77a" stroke-width="2" opacity=".6"/>
+  <circle cx="400" cy="260" r="172" fill="none" stroke="#d6b77a" stroke-width="1.5" opacity=".35" stroke-dasharray="4 9"/>
+
+  <!-- scissors crossed -->
+  <g transform="translate(400 260) rotate(-18)">
+    <circle cx="-112" cy="-36" r="30" fill="none" stroke="url(#gold)" stroke-width="13"/>
+    <circle cx="-112" cy="40" r="30" fill="none" stroke="url(#gold)" stroke-width="13"/>
+    <path d="M-86 -24 136 58c12 5 12 14 0 17l-8 3" fill="none" stroke="url(#steel)" stroke-width="15" stroke-linecap="round"/>
+    <path d="M-86 28 136 -54c12-5 12-14 0-17l-8-3" fill="none" stroke="url(#steel)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="-36" cy="2" r="8" fill="#d6b77a"/>
+  </g>
+
+  <!-- comb -->
+  <g transform="translate(400 260) rotate(62)">
+    <rect x="-150" y="-20" width="300" height="40" rx="14" fill="url(#gold)"/>
+    <g stroke="#2a1d17" stroke-width="5" stroke-linecap="round" opacity=".8">
+      <path d="M-116 16v24M-96 16v24M-76 16v24M-56 16v24M-36 16v24M-16 16v24M4 16v24M24 16v24M44 16v24M64 16v24M84 16v24M104 16v24M124 16v24"/>
+    </g>
+  </g>
+
+  <!-- corner accents -->
+  <g fill="#795548" opacity=".85">
+    <path d="M0 0h130c-52 26-92 64-118 118H0z"/>
+    <path d="M800 520H680c48-24 86-60 112-112h8z"/>
+  </g>
+  <g fill="#d6b77a">
+    <path d="M654 82l7 19 19 7-19 7-7 19-7-19-19-7 19-7z"/>
+    <path d="M128 390l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+    <circle cx="114" cy="110" r="6"/><circle cx="690" cy="420" r="8"/>
+  </g>
+  <g fill="#fffaf2" opacity=".8">
+    <path d="M188 210l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/>
+    <circle cx="606" cy="188" r="5"/>
+  </g>
+</svg>

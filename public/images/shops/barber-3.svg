@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Barbershop storefront illustration">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3e9d9"/><stop offset="1" stop-color="#ddc9ad"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7a573f"/><stop offset="1" stop-color="#5b3f2e"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdf8ef"/><stop offset="1" stop-color="#e4d2b8"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eed9b0"/><stop offset="1" stop-color="#bd9257"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#sky)"/>
+  <rect x="0" y="432" width="800" height="88" fill="#c2a482"/>
+  <path d="M0 432h800v10H0z" fill="#9f8062"/>
+
+  <!-- facade -->
+  <rect x="128" y="120" width="544" height="322" rx="8" fill="#f4e9d9"/>
+  <rect x="128" y="120" width="544" height="322" rx="8" fill="none" stroke="#c9ae8c" stroke-width="4"/>
+  <rect x="128" y="120" width="544" height="54" fill="#33231c"/>
+  <text x="400" y="157" text-anchor="middle" font-family="Georgia, serif" font-size="30" letter-spacing="10" fill="#d6b77a">BARBER</text>
+
+  <!-- awning -->
+  <g>
+    <path d="M104 174h592l28 78H76z" fill="#795548"/>
+    <path d="M104 174h74l-40 78H76zM252 174h74l-14 78h-86zM400 174h74v78h-88zM548 174h74l14 78h-88z" fill="#f8f0e3" opacity=".92"/>
+    <path d="M76 252h648v16a18 18 0 0 1-18 18H94a18 18 0 0 1-18-18z" fill="#8b634b"/>
+  </g>
+
+  <!-- window -->
+  <rect x="172" y="306" width="270" height="136" fill="url(#glass)" stroke="#6d4e3a" stroke-width="8"/>
+  <path d="M306 442V306" stroke="#6d4e3a" stroke-width="8"/>
+  <path d="M184 322l100-16M320 354l96-18" stroke="#ffffff" stroke-opacity=".7" stroke-width="10" stroke-linecap="round"/>
+  <!-- tiny chair inside window -->
+  <g transform="translate(208 356)">
+    <rect x="14" y="30" width="34" height="8" rx="4" fill="#3a2820"/>
+    <rect x="18" y="38" width="8" height="26" fill="#3a2820"/>
+    <rect x="4" y="64" width="54" height="6" rx="3" fill="#3a2820"/>
+    <rect x="0" y="6" width="62" height="30" rx="8" fill="#6f5140"/>
+    <rect x="8" y="-14" width="46" height="24" rx="8" fill="#4d372b"/>
+  </g>
+
+  <!-- door -->
+  <rect x="478" y="306" width="142" height="136" rx="8" fill="url(#wood)" stroke="#3a2820" stroke-width="6"/>
+  <rect x="494" y="322" width="110" height="70" rx="6" fill="url(#glass)" opacity=".9"/>
+  <rect x="494" y="404" width="110" height="26" rx="6" fill="#6d4e3a"/>
+  <circle cx="510" cy="382" r="6" fill="#d6b77a"/>
+  <rect x="466" y="292" width="166" height="20" rx="6" fill="#3a2820"/>
+
+  <!-- barber pole left -->
+  <g transform="translate(86 236)">
+    <rect x="0" y="12" width="30" height="150" rx="15" fill="#fbf5ea"/>
+    <clipPath id="p"><rect x="0" y="12" width="30" height="150" rx="15"/></clipPath>
+    <g clip-path="url(#p)">
+      <path d="M-20 42 50 6M-20 82 50 46M-20 122 50 86M-20 162 50 126M-20 202 50 166" stroke="#795548" stroke-width="14"/>
+      <path d="M-20 62 50 26M-20 102 50 66M-20 142 50 106M-20 182 50 146" stroke="#d6b77a" stroke-width="7"/>
+    </g>
+    <ellipse cx="15" cy="10" rx="23" ry="10" fill="url(#gold)"/>
+    <ellipse cx="15" cy="164" rx="23" ry="10" fill="url(#gold)"/>
+  </g>
+
+  <!-- plant right -->
+  <g transform="translate(658 330)">
+    <path d="M22 80C6 40 12 0 34-34c10 34 8 72-2 114z" fill="#6f7f5d"/>
+    <path d="M34 80c14-34 42-58 74-66-20 30-42 52-64 66z" fill="#82916d"/>
+    <path d="M14 80C-16 56-38 22-46-18c34 24 58 58 72 98z" fill="#5f7050"/>
+    <path d="M-4 86h84l-12 42H8z" fill="#795548"/>
+    <rect x="-8" y="78" width="100" height="14" rx="7" fill="#8d6650"/>
+  </g>
+
+  <g fill="#d6b77a" opacity=".8">
+    <path d="M690 120l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/>
+    <circle cx="82" cy="130" r="6"/>
+  </g>
+</svg>

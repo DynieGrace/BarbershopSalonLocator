@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="No shop photos uploaded yet">
+  <defs>
+    <linearGradient id="placeholder-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8f1e6"/>
+      <stop offset="1" stop-color="#e9d9c2"/>
+    </linearGradient>
+    <radialGradient id="placeholder-glow" cx="50%" cy="42%" r="55%">
+      <stop offset="0" stop-color="#fffaf2" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fffaf2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#placeholder-bg)"/>
+  <rect width="800" height="500" fill="url(#placeholder-glow)"/>
+  <g opacity=".32" fill="none" stroke="#c8a77a" stroke-width="2">
+    <circle cx="118" cy="92" r="42"/>
+    <circle cx="682" cy="110" r="24"/>
+    <path d="M650 392h90M74 356h72M612 62h44M96 240h34"/>
+  </g>
+  <circle cx="400" cy="204" r="112" fill="#fffaf2" stroke="#e2cda9" stroke-width="4"/>
+  <g fill="none" stroke="#5a3b28" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 208l14-44h132l14 44z" fill="#d8b070"/>
+    <path d="M340 208v86h120v-86z" fill="#f8ecda"/>
+    <path d="M340 207h120" stroke-width="7"/>
+    <path d="M354 208v86M377 208v86M400 208v86M423 208v86M446 208v86" stroke="#b98f58" stroke-width="4" opacity=".65"/>
+    <rect x="378" y="238" width="44" height="56" rx="5" fill="#fffaf2" stroke-width="7"/>
+    <path d="M398 256v22M389 267h18" stroke="#b98f58" stroke-width="5"/>
+  </g>
+  <text x="400" y="378" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="32" font-weight="700" fill="#3a251a">Shop photos coming soon</text>
+  <text x="400" y="410" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#846552">The owner has not uploaded shop photos yet.</text>
+</svg>

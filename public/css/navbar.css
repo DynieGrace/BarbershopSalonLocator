@@ -1,0 +1,97 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(250, 247, 242, .94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(234, 223, 209, .85);
+}
+.nav-inner {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  position: relative;
+}
+.brand { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.brand-logo {
+  height: 52px;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(36, 26, 23, .22));
+  flex-shrink: 0;
+  display: block;
+}
+.brand-name {
+  font-family: var(--heading-font);
+  font-weight: 700;
+  font-size: 1.28rem;
+  line-height: 1.05;
+  letter-spacing: .01em;
+  color: var(--espresso);
+  white-space: nowrap;
+}
+.brand-name em { font-style: normal; color: var(--mocha); }
+
+.nav-menu { display: flex; align-items: center; gap: 24px; margin-left: auto; }
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-links a {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--espresso);
+  transition: background .2s ease, color .2s ease;
+  white-space: nowrap;
+}
+.nav-links a:hover { background: var(--beige); }
+.nav-links a.is-active { background: var(--espresso); color: #fffaf2; }
+.nav-auth { display: flex; align-items: center; gap: 10px; }
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  font-size: .84rem;
+  background: var(--gold-soft);
+  color: var(--espresso);
+  border: 1.5px solid transparent;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+  white-space: nowrap;
+}
+.nav-pill:hover { background: var(--gold); transform: translateY(-1px); }
+.nav-pill-solid { background: var(--espresso); color: #fffaf2; }
+.nav-pill-solid:hover { background: var(--mocha); }
+.nav-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--espresso);
+  font-weight: 600;
+  font-size: .84rem;
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+  white-space: nowrap;
+}
+.nav-logout:hover { border-color: var(--mocha); color: var(--mocha); background: var(--white); }
+.nav-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--white);
+  color: var(--espresso);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}

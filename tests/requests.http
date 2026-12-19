@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:3000
+
+### Successful GET
+GET {{baseUrl}}/api/shops
+
+### GET shop by ID
+GET {{baseUrl}}/api/shops/1
+
+### GET missing shop
+GET {{baseUrl}}/api/shops/999999
+
+### Login with seeded test owner
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"test.owner@example.com","password":"Test1234!","role":"owner"}
+
+### Successful owner registration (pending admin approval)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"TEST New Owner","email":"test.new.owner@example.com","phone":"09000000020","password":"Test1234!","role":"owner","termsAccepted":true}
+
+### Duplicate email
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{"name":"TEST Duplicate","email":"test.owner@example.com","password":"Test1234!","role":"customer","termsAccepted":true}
+
+### Missing required fields
+POST {{baseUrl}}/api/shops
+Content-Type: application/json
+
+{"name":""}
+
+### Unauthorized shop creation
+POST {{baseUrl}}/api/shops
+Content-Type: application/json
+
+{"name":"Unauthorized TEST Shop","description":"Test","categoryId":1,"address":"Synthetic address"}
