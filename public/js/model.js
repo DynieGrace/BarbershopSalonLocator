@@ -4,7 +4,7 @@ export class Model {
   constructor() {
     this.state = {
       user: null, shops: [], shopsLoaded: false, shop: null, shopFilters: {},
-      stats: null, pendingShops: [], adminUsers: [], adminActivity: { shops: [], reviews: [], requests: [] },
+      stats: null, pendingShops: [], adminShops: [], adminUsers: [], adminActivity: { shops: [], reviews: [], requests: [] },
       ownerShops: [], ownerReviews: [], customerRequests: [], ownerRequests: [],
       bookmarks: [], customerReviews: []
     };
@@ -79,11 +79,12 @@ export class Model {
     return api(`/customer/home-service-requests/${encodeURIComponent(id)}/cancel`, { method: "PATCH", body: "{}" });
   }
   async loadAdmin() {
-    const [stats, pending, users, activity] = await Promise.all([
-      api("/admin/stats"), api("/admin/shops/pending"), api("/admin/users"), api("/admin/activity")
+    const [stats, pending, shops, users, activity] = await Promise.all([
+      api("/admin/stats"), api("/admin/shops/pending"), api("/admin/shops"), api("/admin/users"), api("/admin/activity")
     ]);
     this.state.stats = stats.stats;
     this.state.pendingShops = pending.shops;
+    this.state.adminShops = shops.shops;
     this.state.adminUsers = users.users;
     this.state.adminActivity = activity.activity;
     this.notify();

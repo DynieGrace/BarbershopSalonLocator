@@ -1,4 +1,5 @@
 import { pool } from "../config/database.js";
+import { getPhoneError } from "../utils/validators.js";
 
 export async function createHomeServiceRequest(req, res, next) {
   try {
@@ -14,13 +15,17 @@ export async function createHomeServiceRequest(req, res, next) {
     if (!Number.isInteger(shopId) || shopId < 1 || !Number.isInteger(serviceId) || serviceId < 1) {
       return res.status(400).json({ error: "Choose a valid shop and service." });
     }
+    // Appointment date/time values are entered in Philippine time (UTC+8, Mati City).
+    const requestedAt = new Date(`${requestedDate}T${requestedTime}:00+08:00`);
     if (!isValidDate(requestedDate) || !isValidTime(requestedTime) ||
-        new Date(`${requestedDate}T${requestedTime}:00`).getTime() <= Date.now()) {
+        !Number.isFinite(requestedAt.getTime()) || requestedAt.getTime() <= Date.now()) {
       return res.status(400).json({ error: "Choose a future date and a valid appointment time." });
     }
-    if (!homeAddress || homeAddress.length > 255 || !barangay || barangay.length > 120 ||
-        !customerPhone || customerPhone.length > 30 || customerNote.length > 1000) {
-      return res.status(400).json({ error: "Enter your home address, barangay, and a valid phone number. Notes must be 1000 characters or fewer." });
+    const phoneError = getPhoneError(customerPhone, { required: true });
+    if (!homeAddress || homeAddress.length > 255 || !barangay || barangay.length > 120 || phoneError || customerNote.length > 1000) {
+      return res.status(400).json({
+        error: phoneError || "Enter your home address, barangay, and a valid phone number. Notes must be 1000 characters or fewer."
+      });
     }
 
     const [[shop]] = await pool.execute(

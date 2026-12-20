@@ -320,4 +320,23 @@
 .admin-review-details span { display: flex; flex-direction: column; gap: 2px; min-width: 0; word-break: break-word; }
 .admin-review-details strong { font-size: .64rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
 .admin-review-details a { color: var(--mocha); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-.admin-review-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.admin-review-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.admin-review-thumb-link { flex-shrink: 0; display: block; }
+.admin-review-extras { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.admin-review-extras-title { font-size: .64rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.admin-review-services { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.admin-review-services li { font-size: .74rem; font-weight: 600; color: var(--mocha); background: var(--cream); border-radius: var(--radius-pill); padding: 4px 10px; }
+.admin-review-services-empty { margin: 0; font-size: .78rem; }
+.admin-review-photos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.admin-review-photos a { width: 86px; height: 64px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--beige); display: block; }
+.admin-review-photos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.reject-details { display: inline-block; }
+.reject-details[open] { flex-basis: 100%; }
+.reject-details > summary { list-style: none; cursor: pointer; }
+.reject-details > summary::-webkit-details-marker { display: none; }
+.reject-shop-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: #fffaf2; min-width: min(320px, 100%); max-width: 480px; }
+.reject-shop-form label { font-size: .72rem; font-weight: 700; color: var(--espresso); }
+.reject-shop-form textarea { width: 100%; resize: vertical; }
+.reject-form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.reject-feedback { font-size: .74rem; }
+.reject-feedback.is-error { color: var(--danger); }

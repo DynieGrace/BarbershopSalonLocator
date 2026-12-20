@@ -184,10 +184,10 @@ export class Controller {
   }
 
   async approveShop(id) { await this.model.approveShop(id); await this.model.loadAdmin(); }
-  async rejectShop(id) {
-    const reason = window.prompt("Reason for rejection:");
-    if (!reason?.trim()) throw new Error("A rejection reason is required.");
-    await this.model.rejectShop(id, reason);
+  async rejectShop(id, reason) {
+    const trimmedReason = String(reason ?? "").trim();
+    if (!trimmedReason) throw new Error("A rejection reason is required.");
+    await this.model.rejectShop(id, trimmedReason);
     await this.model.loadAdmin();
   }
   async approveOwner(id) { await this.model.approveOwner(id); await this.model.loadAdmin(); }

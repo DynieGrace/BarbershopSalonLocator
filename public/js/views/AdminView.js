@@ -1,7 +1,13 @@
 import { View } from "./View.js";
 import { icon } from "../icons.js";
-import { escapeHtml, formatDate, initials, timeAgo } from "../logic.js";
+import { escapeHtml, formatDate, formatPrice, initials, timeAgo } from "../logic.js";
 import { categoryIcon, shopImage, statCard } from "./partials.js";
+
+const STATUS_LABELS = {
+  pending: "Pending review",
+  approved: "Approved",
+  rejected: "Rejected"
+};
 
 function activityFeed(activity) {
   const events = [];
@@ -59,10 +65,78 @@ function ownerApprovalActions(account) {
   </div>`;
 }
 
+function mapLocationLink(shop) {
+  return shop.latitude !== null && shop.latitude !== undefined &&
+    shop.longitude !== null && shop.longitude !== undefined
+    ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${shop.latitude},${shop.longitude}`)}" target="_blank" rel="noopener noreferrer">Open location in Google Maps ${icon("arrow", 13)}</a>`
+    : "Not provided";
+}
+
+function pendingShopCard(shop) {
+  const id = encodeURIComponent(shop.id);
+  const name = escapeHtml(shop.name);
+  const images = Array.isArray(shop.images) ? shop.images.filter((image) => image?.image_path) : [];
+  const services = Array.isArray(shop.services) ? shop.services : [];
+  const thumbnail = `<img class="admin-review-thumb" src="${escapeHtml(shopImage(shop))}" alt="${name}">`;
+  const thumbnailMarkup = shop.image_path
+    ? `<a class="admin-review-thumb-link" href="${escapeHtml(shop.image_path)}" target="_blank" rel="noopener noreferrer" title="Open full photo">${thumbnail}</a>`
+    : thumbnail;
+  const servicesMarkup = services.length
+    ? `<ul class="admin-review-services" aria-label="Services offered">${services.map((service) =>
+        `<li>${escapeHtml(service.name)} · ${escapeHtml(formatPrice(service.price))}${service.duration_minutes ? ` · ${Number(service.duration_minutes)} min` : ""}</li>`
+      ).join("")}</ul>`
+    : '<p class="admin-review-services-empty muted">No services listed.</p>';
+  const galleryMarkup = images.length > 1
+    ? `<div class="admin-review-photos" aria-label="${name} photos">${images.map((image, index) =>
+        `<a href="${escapeHtml(image.image_path)}" target="_blank" rel="noopener noreferrer" title="Open photo ${index + 1}"><img src="${escapeHtml(image.image_path)}" alt="${name} photo ${index + 1}"></a>`
+      ).join("")}</div>`
+    : "";
+
+  return `<article class="card admin-review-card">
+    <div class="admin-review-main">
+      ${thumbnailMarkup}
+      <div class="admin-review-body">
+        <div class="shop-meta"><span class="badge">${categoryIcon(shop.category, 13)} ${escapeHtml(shop.category)}</span><small>Submitted ${escapeHtml(formatDate(shop.created_at))}</small></div>
+        <h3>${name}</h3>
+        <p>${escapeHtml(shop.description)}</p>
+        <div class="admin-review-details">
+          <span><strong>Owner</strong>${escapeHtml(shop.owner_name)} · ${escapeHtml(shop.owner_email)}</span>
+          <span><strong>Location</strong>${escapeHtml(shop.address)}${shop.barangay ? ` · ${escapeHtml(shop.barangay)}` : ""}</span>
+          <span><strong>Hours</strong>${escapeHtml(shop.opening_hours || "Not listed")}</span>
+          <span><strong>Chairs</strong>${shop.available_chairs === null || shop.available_chairs === undefined ? "Not reported" : `${Number(shop.available_chairs)} of ${Number(shop.total_chairs) || 0} currently available`}</span>
+          <span><strong>Map location</strong>${mapLocationLink(shop)}</span>
+          <span><strong>Home service</strong>${Number(shop.home_service_available) === 1 ? `Available · ${escapeHtml(shop.home_service_area || "Area not listed")} · ${escapeHtml(String(Number(shop.home_service_fee) || 0))} PHP travel fee` : "Not offered"}</span>
+        </div>
+        <div class="admin-review-extras">
+          <strong class="admin-review-extras-title">Services offered (${services.length})</strong>
+          ${servicesMarkup}
+          ${galleryMarkup ? `<strong class="admin-review-extras-title">Shop photos (${images.length})</strong>${galleryMarkup}` : ""}
+        </div>
+      </div>
+    </div>
+    <div class="admin-review-actions">
+      <button class="btn btn-primary approve-shop" data-id="${id}" type="button">${icon("check", 15)} Approve listing</button>
+      <details class="reject-details">
+        <summary class="btn btn-outline">${icon("x", 15)} Reject</summary>
+        <form class="reject-shop-form" data-id="${id}" novalidate>
+          <label for="reject-reason-${id}">Reason for rejection</label>
+          <textarea id="reject-reason-${id}" name="reason" rows="2" maxlength="1000" placeholder="Tell the owner what needs to be fixed" required></textarea>
+          <small class="reject-feedback" aria-live="polite"></small>
+          <div class="reject-form-actions">
+            <button class="btn btn-primary btn-sm" type="submit">${icon("x", 13)} Confirm rejection</button>
+            <button class="btn btn-outline btn-sm reject-cancel" type="button">Cancel</button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </article>`;
+}
+
 export class AdminView extends View {
   render(state) {
     const stats = state.stats || {};
     const pending = state.pendingShops || [];
+    const allShops = state.adminShops || [];
     const users = state.adminUsers || [];
     const user = state.user || {};
     const events = activityFeed(state.adminActivity || {});
@@ -73,10 +147,6 @@ export class AdminView extends View {
       const bPending = b.role === "owner" && accountApprovalKey(b) === "pending" ? 0 : 1;
       return aPending - bPending;
     });
-    const mapLocation = (shop) => shop.latitude !== null && shop.latitude !== undefined &&
-      shop.longitude !== null && shop.longitude !== undefined
-      ? `<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${shop.latitude},${shop.longitude}`)}" target="_blank" rel="noopener noreferrer">Open location in Google Maps ${icon("arrow", 13)}</a>`
-      : "Not provided";
 
     super.render(`<main class="dashboard-shell">
       <aside class="sidebar">
@@ -90,6 +160,7 @@ export class AdminView extends View {
         <nav class="sidebar-nav" aria-label="Admin navigation">
           <a href="#overview" class="is-active">${icon("dashboard", 17)} <span>Dashboard</span></a>
           <a href="#pending">${icon("shield", 17)} <span>Pending Shops</span>${pending.length ? `<em>${pending.length}</em>` : ""}</a>
+          <a href="#listings">${icon("store", 17)} <span>All Listings</span>${allShops.length ? `<em>${allShops.length}</em>` : ""}</a>
           <a href="#users">${icon("users", 17)} <span>Manage Users</span>${pendingOwners ? `<em>${pendingOwners}</em>` : ""}</a>
           <a href="shops.html">${icon("store", 17)} <span>Public Directory</span></a>
         </nav>
@@ -106,7 +177,7 @@ export class AdminView extends View {
         </div>
 
         <div class="stat-row">
-          ${statCard("store", "Total Shops", Number(stats.shops) || 0, `${Number(stats.approved) || 0} approved & visible`)}
+          ${statCard("store", "Total Shops", Number(stats.shops) || 0, `${Number(stats.approved) || 0} approved · ${Number(stats.pending) || 0} pending · ${Number(stats.rejected) || 0} rejected`)}
           ${statCard("users", "Total Users", Number(stats.users) || 0, "Customers, owners & admins")}
           ${statCard("shield", "Pending Approvals", pendingCount, "Listings waiting for review")}
           ${statCard("message", "Total Reviews", Number(stats.reviews) || 0, "Submitted by customers")}
@@ -140,33 +211,36 @@ export class AdminView extends View {
 
         <section class="dash-section" id="pending">
           <div class="dash-section-head">
-            <div><span class="eyebrow">Listing moderation</span><h2>Pending Submissions</h2><p class="muted">Review shop details and approve suitable local business listings.</p></div>
+            <div><span class="eyebrow">Listing moderation</span><h2>Pending Submissions</h2><p class="muted">Review each shop's details, services, and photos before approving or rejecting it with a reason.</p></div>
             <span class="badge">${pending.length} to review</span>
           </div>
           <div class="admin-review-list">
-            ${pending.length ? pending.map((shop) => `<article class="card admin-review-card">
-              <div class="admin-review-main">
-                <img class="admin-review-thumb" src="${escapeHtml(shopImage(shop))}" alt="${escapeHtml(shop.name)}">
-                <div class="admin-review-body">
-                  <div class="shop-meta"><span class="badge">${categoryIcon(shop.category, 13)} ${escapeHtml(shop.category)}</span><small>Submitted ${escapeHtml(formatDate(shop.created_at))}</small></div>
-                  <h3>${escapeHtml(shop.name)}</h3>
-                  <p>${escapeHtml(shop.description)}</p>
-                  <div class="admin-review-details">
-                    <span><strong>Owner</strong>${escapeHtml(shop.owner_name)} · ${escapeHtml(shop.owner_email)}</span>
-                    <span><strong>Location</strong>${escapeHtml(shop.address)}${shop.barangay ? ` · ${escapeHtml(shop.barangay)}` : ""}</span>
-                    <span><strong>Hours</strong>${escapeHtml(shop.opening_hours || "Not listed")}</span>
-                    <span><strong>Chairs</strong>${shop.available_chairs === null || shop.available_chairs === undefined ? "Not reported" : `${Number(shop.available_chairs)} of ${Number(shop.total_chairs) || 0} currently available`}</span>
-                    <span><strong>Map location</strong>${mapLocation(shop)}</span>
-                    <span><strong>Home service</strong>${Number(shop.home_service_available) === 1 ? `Available · ${escapeHtml(shop.home_service_area || "Area not listed")} · ${escapeHtml(String(Number(shop.home_service_fee) || 0))} PHP travel fee` : "Not offered"}</span>
-                  </div>
-                </div>
-              </div>
-              <div class="admin-review-actions">
-                <button class="btn btn-primary approve-shop" data-id="${encodeURIComponent(shop.id)}" type="button">${icon("check", 15)} Approve listing</button>
-                <button class="btn btn-outline reject-shop" data-id="${encodeURIComponent(shop.id)}" type="button">${icon("x", 15)} Reject</button>
-              </div>
-            </article>`).join("") : `<div class="empty card"><span class="empty-icon">${icon("check", 26)}</span><h3>All caught up</h3><p>There are no pending submissions to review right now.</p></div>`}
+            ${pending.length ? pending.map(pendingShopCard).join("") : `<div class="empty card"><span class="empty-icon">${icon("check", 26)}</span><h3>All caught up</h3><p>There are no pending submissions to review right now.</p></div>`}
           </div>
+        </section>
+
+        <section class="dash-section" id="listings">
+          <div class="dash-section-head">
+            <div><span class="eyebrow">Platform records</span><h2>All Shop Listings</h2><p class="muted">View every submitted listing with its owner, current status, and review outcome.</p></div>
+            <span class="badge">${allShops.length} ${allShops.length === 1 ? "listing" : "listings"}</span>
+          </div>
+          <div class="card table-card"><div class="table-wrap"><table>
+            <thead><tr><th>Shop</th><th>Owner</th><th>Type</th><th>Status</th><th>Services</th><th>Photos</th><th>Chairs</th><th>Home service</th><th>Submitted</th></tr></thead>
+            <tbody>${allShops.length ? allShops.map((shop) => {
+              const statusKey = ["pending", "approved", "rejected"].includes(shop.status) ? shop.status : "pending";
+              return `<tr>
+                <td><div class="table-shop"><img src="${escapeHtml(shopImage(shop))}" alt=""><div><strong>${escapeHtml(shop.name)}</strong><small>${escapeHtml(shop.barangay || shop.address || "Mati City")}</small></div></div></td>
+                <td><div><strong>${escapeHtml(shop.owner_name)}</strong><small class="listing-subdetail">${escapeHtml(shop.owner_email)}</small></div></td>
+                <td>${escapeHtml(shop.category)}</td>
+                <td><span class="status-pill status-${statusKey}">${escapeHtml(STATUS_LABELS[statusKey] || statusKey)}</span>${shop.rejection_reason ? `<small class="rejection-note listing-subdetail">Reason: ${escapeHtml(shop.rejection_reason)}</small>` : ""}</td>
+                <td>${Number(shop.service_count ?? shop.services?.length ?? 0)}</td>
+                <td>${Number(shop.image_count ?? shop.images?.length ?? 0)}</td>
+                <td>${Number(shop.available_chairs) || 0} / ${Number(shop.total_chairs) || 0}</td>
+                <td>${Number(shop.home_service_available) === 1 ? "Offered" : "Not offered"}</td>
+                <td>${escapeHtml(formatDate(shop.created_at))}</td>
+              </tr>`;
+            }).join("") : '<tr><td colspan="9" class="muted">No shop listings have been submitted yet.</td></tr>'}</tbody>
+          </table></div></div>
         </section>
 
         <section class="dash-section" id="users">

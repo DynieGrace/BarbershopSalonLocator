@@ -302,7 +302,10 @@ async function start() {
       }
     });
   } else if (page === "add-shop" || page === "edit-shop") {
-    if (!model.state.user || !["owner", "admin"].includes(model.state.user.role)) { location.href = "login.html"; return; }
+    if (!model.state.user || model.state.user.role !== "owner") {
+      location.href = model.state.user ? destinations[model.state.user.role] : "login.html";
+      return;
+    }
     let existingShop = null;
     if (page === "edit-shop") {
       const id = new URLSearchParams(location.search).get("id");
@@ -483,8 +486,41 @@ async function start() {
       try { await controller.approveShop(target.dataset.id); }
       catch (error) { window.alert(error.message); target.disabled = false; }
     });
-    view.addHandler("click", ".reject-shop", async (event, target) => {
-      try { await controller.rejectShop(target.dataset.id); } catch (error) { window.alert(error.message); }
+    view.addHandler("click", ".reject-cancel", (event, target) => {
+      event.preventDefault();
+      const details = target.closest(".reject-details");
+      if (details) details.open = false;
+    });
+    view.addHandler("submit", ".reject-shop-form", async (event, form) => {
+      event.preventDefault();
+      const reasonField = form.querySelector('textarea[name="reason"]');
+      const feedback = form.querySelector(".reject-feedback");
+      const reason = reasonField?.value.trim() || "";
+      if (feedback) {
+        feedback.textContent = "";
+        feedback.classList.remove("is-error");
+      }
+      if (!reason) {
+        if (feedback) {
+          feedback.textContent = "Please enter a reason for rejection.";
+          feedback.classList.add("is-error");
+        }
+        reasonField?.focus();
+        return;
+      }
+      const submitButton = form.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = true;
+      try {
+        await controller.rejectShop(form.dataset.id, reason);
+      } catch (error) {
+        if (feedback) {
+          feedback.textContent = error.message;
+          feedback.classList.add("is-error");
+        } else {
+          window.alert(error.message);
+        }
+        if (submitButton) submitButton.disabled = false;
+      }
     });
     view.addHandler("click", ".approve-owner", async (event, target) => {
       target.disabled = true;

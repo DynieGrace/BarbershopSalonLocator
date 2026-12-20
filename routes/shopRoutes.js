@@ -11,7 +11,7 @@ import { handleShopImagesUpload, handleShopImageReplace } from "../middleware/up
 const router = Router();
 router.get("/shops", listShops);
 router.get("/shops/:id", getShop);
-router.post("/shops", requireAuth, requireRole("owner","admin"), createShop);
+router.post("/shops", requireAuth, requireRole("owner"), createShop);
 router.put("/shops/:id", requireAuth, requireRole("owner","admin"), requireShopOwnership, updateShop);
 router.patch("/shops/:id/availability", requireAuth, requireRole("owner","admin"), requireShopOwnership, updateShopAvailability);
 router.delete("/shops/:id", requireAuth, requireRole("owner","admin"), requireShopOwnership, deleteShop);

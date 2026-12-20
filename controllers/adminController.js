@@ -64,6 +64,37 @@ export async function adminActivity(req, res, next) {
   } catch (error) { next(error); }
 }
 
+async function attachShopServicesAndImages(rows) {
+  if (!rows.length) return [];
+  const ids = rows.map((row) => row.id);
+  const placeholders = ids.map(() => "?").join(",");
+  const [services] = await pool.execute(
+    `SELECT id,shop_id,name,description,price,duration_minutes
+     FROM services WHERE shop_id IN (${placeholders}) ORDER BY name`,
+    ids
+  );
+  const [images] = await pool.execute(
+    `SELECT id,shop_id,image_path
+     FROM shop_images WHERE shop_id IN (${placeholders}) ORDER BY id`,
+    ids
+  );
+  const servicesByShop = new Map();
+  for (const service of services) {
+    if (!servicesByShop.has(service.shop_id)) servicesByShop.set(service.shop_id, []);
+    servicesByShop.get(service.shop_id).push(service);
+  }
+  const imagesByShop = new Map();
+  for (const image of images) {
+    if (!imagesByShop.has(image.shop_id)) imagesByShop.set(image.shop_id, []);
+    imagesByShop.get(image.shop_id).push({ id: image.id, image_path: image.image_path });
+  }
+  return rows.map((row) => ({
+    ...row,
+    services: servicesByShop.get(row.id) || [],
+    images: imagesByShop.get(row.id) || []
+  }));
+}
+
 export async function pendingShops(req, res, next) {
   try {
     const [rows] = await pool.execute(
@@ -71,7 +102,27 @@ export async function pendingShops(req, res, next) {
               (SELECT image_path FROM shop_images WHERE shop_id=s.id ORDER BY id LIMIT 1) AS image_path
        FROM shops s JOIN categories c ON c.id=s.category_id JOIN users u ON u.id=s.owner_id
        WHERE s.status='pending' ORDER BY s.created_at ASC`);
-    res.json({ shops: rows });
+    res.json({ shops: await attachShopServicesAndImages(rows) });
+  } catch (error) { next(error); }
+}
+
+export async function allShops(req, res, next) {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT s.*,c.name AS category,u.name AS owner_name,u.email AS owner_email,
+              COALESCE(AVG(r.rating),0) AS average_rating,
+              COUNT(DISTINCT r.id) AS review_count,
+              (SELECT image_path FROM shop_images WHERE shop_id=s.id ORDER BY id LIMIT 1) AS image_path,
+              (SELECT COUNT(*) FROM services WHERE shop_id=s.id) AS service_count,
+              (SELECT COUNT(*) FROM shop_images WHERE shop_id=s.id) AS image_count
+       FROM shops s
+       JOIN categories c ON c.id=s.category_id
+       JOIN users u ON u.id=s.owner_id
+       LEFT JOIN reviews r ON r.shop_id=s.id
+       GROUP BY s.id,c.name,u.name,u.email
+       ORDER BY FIELD(s.status,'pending','approved','rejected'), s.created_at DESC`
+    );
+    res.json({ shops: await attachShopServicesAndImages(rows) });
   } catch (error) { next(error); }
 }
 
@@ -85,8 +136,9 @@ export async function approveShop(req, res, next) {
 
 export async function rejectShop(req, res, next) {
   try {
-    const reason = req.body.reason?.trim();
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
     if (!reason) return res.status(400).json({ error: "A rejection reason is required." });
+    if (reason.length > 1000) return res.status(400).json({ error: "Rejection reason must be 1000 characters or fewer." });
     const [result] = await pool.execute("UPDATE shops SET status='rejected',rejection_reason=? WHERE id=?", [reason,req.params.id]);
     if (!result.affectedRows) return res.status(404).json({ error: "Shop not found." });
     res.json({ message: "Shop rejected." });
@@ -101,6 +153,7 @@ export async function adminStats(req, res, next) {
        (SELECT COUNT(*) FROM shops) AS shops,
        (SELECT COUNT(*) FROM shops WHERE status='pending') AS pending,
        (SELECT COUNT(*) FROM shops WHERE status='approved') AS approved,
+       (SELECT COUNT(*) FROM shops WHERE status='rejected') AS rejected,
        (SELECT COUNT(*) FROM users WHERE role='owner' AND account_status='pending') AS pendingOwners,
        (SELECT COUNT(*) FROM reviews) AS reviews,
        (SELECT COUNT(*) FROM home_service_requests) AS homeServiceRequests,

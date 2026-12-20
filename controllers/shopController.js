@@ -6,6 +6,7 @@ import {
   uploadedImageUrl,
   validateUploadedImage
 } from "../middleware/uploadMiddleware.js";
+import { getPhoneError, httpError } from "../utils/validators.js";
 
 async function shopImagesFor(shopId) {
   const [images] = await pool.execute(
@@ -73,21 +74,37 @@ export async function getShop(req, res, next) {
   } catch (error) { next(error); }
 }
 
+async function validateShopPayload(input = {}) {
+  const source = input && typeof input === "object" ? input : {};
+  const name = typeof source.name === "string" ? source.name.trim() : "";
+  if (name.length < 3 || name.length > 160) throw httpError("Business name must be between 3 and 160 characters.");
+  const description = typeof source.description === "string" ? source.description.trim() : "";
+  if (!description || description.length > 2000) throw httpError("About your business is required and must be 2000 characters or fewer.");
+  const address = typeof source.address === "string" ? source.address.trim() : "";
+  if (!address || address.length > 255) throw httpError("Street address is required and must be 255 characters or fewer.");
+  const barangay = typeof source.barangay === "string" ? source.barangay.trim() : "";
+  if (barangay.length > 120) throw httpError("Barangay must be 120 characters or fewer.");
+  const phone = typeof source.phone === "string" ? source.phone.trim() : "";
+  const phoneError = getPhoneError(phone);
+  if (phoneError) throw httpError(phoneError);
+  const categoryId = Number(source.categoryId);
+  if (!Number.isInteger(categoryId) || categoryId < 1) throw httpError("Choose a business type.");
+  const [[category]] = await pool.execute("SELECT id FROM categories WHERE id=?", [categoryId]);
+  if (!category) throw httpError("Choose a valid business type.");
+  const openingHours = typeof source.openingHours === "string" ? source.openingHours.trim() : "";
+  const hoursMatch = openingHours.match(/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-3]):[0-5]\d$/);
+  if (!hoursMatch) throw httpError("Enter valid opening and closing times (HH:MM-HH:MM).");
+  if (hoursMatch[2] <= hoursMatch[1]) throw httpError("Closing time must be after opening time.");
+  const location = validateLocation(source.latitude ?? null, source.longitude ?? null);
+  const chairs = validateChairs(source.totalChairs ?? 1, source.availableChairs ?? 0);
+  const homeService = validateHomeService(source.homeServiceAvailable ?? false, source.homeServiceArea ?? "", source.homeServiceFee ?? 0);
+  const services = validateServices(source.services ?? []);
+  return { name, description, categoryId, address, barangay, phone, openingHours, location, chairs, homeService, services };
+}
+
 export async function createShop(req, res, next) {
   try {
-    const {
-      name, description, categoryId, address, barangay = "", phone = "",
-      openingHours = "", latitude = null, longitude = null,
-      totalChairs = 1, availableChairs = 0, services = [],
-      homeServiceAvailable = false, homeServiceArea = "", homeServiceFee = 0
-    } = req.body;
-    if (!name?.trim() || !description?.trim() || !address?.trim() || !categoryId) {
-      return res.status(400).json({ error: "Name, description, address, and category are required." });
-    }
-    const location = validateLocation(latitude, longitude);
-    const chairs = validateChairs(totalChairs, availableChairs);
-    const homeService = validateHomeService(homeServiceAvailable, homeServiceArea, homeServiceFee);
-    const validServices = validateServices(services);
+    const data = await validateShopPayload(req.body);
     let connection;
     try {
       connection = await pool.getConnection();
@@ -97,11 +114,11 @@ export async function createShop(req, res, next) {
           (owner_id,category_id,name,description,address,barangay,phone,opening_hours,latitude,longitude,total_chairs,available_chairs,
            home_service_available,home_service_area,home_service_fee,status)
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')`,
-        [req.session.user.id, categoryId, name.trim(), description.trim(), address.trim(), barangay.trim(), phone.trim(),
-          openingHours.trim(), location.latitude, location.longitude, chairs.total, chairs.available,
-          homeService.available, homeService.area, homeService.fee]
+        [req.session.user.id, data.categoryId, data.name, data.description, data.address, data.barangay, data.phone,
+          data.openingHours, data.location.latitude, data.location.longitude, data.chairs.total, data.chairs.available,
+          data.homeService.available, data.homeService.area, data.homeService.fee]
       );
-      for (const service of validServices) {
+      for (const service of data.services) {
         await connection.execute(
           "INSERT INTO services (shop_id,name,description,price,duration_minutes) VALUES (?,?,?,?,?)",
           [result.insertId, service.name, service.description, service.price, service.durationMinutes]
@@ -120,19 +137,7 @@ export async function createShop(req, res, next) {
 
 export async function updateShop(req, res, next) {
   try {
-    const {
-      name, description, categoryId, address, barangay = "", phone = "",
-      openingHours = "", latitude = null, longitude = null,
-      totalChairs = 1, availableChairs = 0, services = [],
-      homeServiceAvailable = false, homeServiceArea = "", homeServiceFee = 0
-    } = req.body;
-    if (!name?.trim() || !description?.trim() || !address?.trim() || !categoryId) {
-      return res.status(400).json({ error: "Name, description, address, and category are required." });
-    }
-    const location = validateLocation(latitude, longitude);
-    const chairs = validateChairs(totalChairs, availableChairs);
-    const homeService = validateHomeService(homeServiceAvailable, homeServiceArea, homeServiceFee);
-    const validServices = validateServices(services);
+    const data = await validateShopPayload(req.body);
     const connection = await pool.getConnection();
     try {
       await connection.beginTransaction();
@@ -141,12 +146,12 @@ export async function updateShop(req, res, next) {
          total_chairs=?,available_chairs=?,home_service_available=?,home_service_area=?,home_service_fee=?,
          status='pending',rejection_reason=NULL
          WHERE id=?`,
-        [name.trim(),description.trim(),categoryId,address.trim(),barangay.trim(),phone.trim(),openingHours.trim(),
-          location.latitude,location.longitude,chairs.total,chairs.available,
-          homeService.available,homeService.area,homeService.fee,req.params.id]
+        [data.name,data.description,data.categoryId,data.address,data.barangay,data.phone,data.openingHours,
+          data.location.latitude,data.location.longitude,data.chairs.total,data.chairs.available,
+          data.homeService.available,data.homeService.area,data.homeService.fee,req.params.id]
       );
       await connection.execute("DELETE FROM services WHERE shop_id=?", [req.params.id]);
-      for (const service of validServices) {
+      for (const service of data.services) {
         await connection.execute(
           "INSERT INTO services (shop_id,name,description,price,duration_minutes) VALUES (?,?,?,?,?)",
           [req.params.id,service.name,service.description,service.price,service.durationMinutes]
@@ -162,8 +167,10 @@ export async function updateShop(req, res, next) {
 }
 
 export async function updateShopAvailability(req, res, next) {
-  const available = Number(req.body.availableChairs);
-  if (!Number.isInteger(available) || available < 0 || available > 500) {
+  const rawAvailable = req.body?.availableChairs;
+  const available = Number(rawAvailable);
+  if (rawAvailable === null || rawAvailable === undefined || rawAvailable === "" ||
+      !Number.isInteger(available) || available < 0 || available > 500) {
     return res.status(400).json({ error: "Available chairs must be a whole number between zero and 500." });
   }
   let connection;
