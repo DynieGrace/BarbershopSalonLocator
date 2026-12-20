@@ -128,7 +128,9 @@ export async function allShops(req, res, next) {
 
 export async function approveShop(req, res, next) {
   try {
-    const [result] = await pool.execute("UPDATE shops SET status='approved',rejection_reason=NULL WHERE id=?", [req.params.id]);
+    const shopId = Number(req.params.id);
+    if (!Number.isInteger(shopId) || shopId < 1) return res.status(400).json({ error: "Invalid shop." });
+    const [result] = await pool.execute("UPDATE shops SET status='approved',rejection_reason=NULL WHERE id=?", [shopId]);
     if (!result.affectedRows) return res.status(404).json({ error: "Shop not found." });
     res.json({ message: "Shop approved." });
   } catch (error) { next(error); }
@@ -136,10 +138,12 @@ export async function approveShop(req, res, next) {
 
 export async function rejectShop(req, res, next) {
   try {
+    const shopId = Number(req.params.id);
+    if (!Number.isInteger(shopId) || shopId < 1) return res.status(400).json({ error: "Invalid shop." });
     const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : "";
     if (!reason) return res.status(400).json({ error: "A rejection reason is required." });
     if (reason.length > 1000) return res.status(400).json({ error: "Rejection reason must be 1000 characters or fewer." });
-    const [result] = await pool.execute("UPDATE shops SET status='rejected',rejection_reason=? WHERE id=?", [reason,req.params.id]);
+    const [result] = await pool.execute("UPDATE shops SET status='rejected',rejection_reason=? WHERE id=?", [reason,shopId]);
     if (!result.affectedRows) return res.status(404).json({ error: "Shop not found." });
     res.json({ message: "Shop rejected." });
   } catch (error) { next(error); }

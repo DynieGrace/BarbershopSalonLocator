@@ -101,8 +101,12 @@ export async function ownerHomeServiceRequests(req, res, next) {
 }
 
 export async function updateOwnerRequestStatus(req, res, next) {
-  const { status } = req.body;
-  const responseNote = typeof req.body.responseNote === "string" ? req.body.responseNote.trim() : "";
+  const requestId = Number(req.params.id);
+  if (!Number.isInteger(requestId) || requestId < 1) {
+    return res.status(400).json({ error: "Invalid home-service request." });
+  }
+  const { status } = req.body || {};
+  const responseNote = typeof req.body?.responseNote === "string" ? req.body.responseNote.trim() : "";
   if (!["accepted", "declined", "completed"].includes(status)) {
     return res.status(400).json({ error: "Choose a valid request action." });
   }
@@ -118,7 +122,7 @@ export async function updateOwnerRequestStatus(req, res, next) {
       `SELECT r.status,r.response_note FROM home_service_requests r
        JOIN shops s ON s.id=r.shop_id
        WHERE r.id=? AND s.owner_id=? FOR UPDATE`,
-      [req.params.id, req.session.user.id]
+      [requestId, req.session.user.id]
     );
     if (!request) {
       await connection.rollback();
@@ -136,7 +140,7 @@ export async function updateOwnerRequestStatus(req, res, next) {
     const finalNote = status === "completed" && !responseNote ? request.response_note : responseNote || null;
     await connection.execute(
       "UPDATE home_service_requests SET status=?,response_note=? WHERE id=?",
-      [status, finalNote, req.params.id]
+      [status, finalNote, requestId]
     );
     await connection.commit();
     res.json({ message: `Request ${status}.`, status });
@@ -150,15 +154,19 @@ export async function updateOwnerRequestStatus(req, res, next) {
 
 export async function cancelCustomerRequest(req, res, next) {
   try {
+    const requestId = Number(req.params.id);
+    if (!Number.isInteger(requestId) || requestId < 1) {
+      return res.status(400).json({ error: "Invalid home-service request." });
+    }
     const [result] = await pool.execute(
       `UPDATE home_service_requests SET status='cancelled'
        WHERE id=? AND customer_id=? AND status IN ('requested','accepted')`,
-      [req.params.id, req.session.user.id]
+      [requestId, req.session.user.id]
     );
     if (!result.affectedRows) {
       const [[request]] = await pool.execute(
         "SELECT id FROM home_service_requests WHERE id=? AND customer_id=?",
-        [req.params.id, req.session.user.id]
+        [requestId, req.session.user.id]
       );
       if (!request) return res.status(404).json({ error: "Home-service request not found." });
       return res.status(409).json({ error: "This request can no longer be cancelled." });
